@@ -43,6 +43,23 @@
             bindings = <&macro_tap>, <&kp LS(LBKT) &kp LS(RBKT) &kp LEFT>;
         };
 
+        /* Windows: maximize the focused window. Alt down, Space tap (opens
+         * the window menu), short wait for the menu, X, Alt up. */
+        win_max: win_max {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            display-name = "Win maximize";
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings
+                = <&macro_press &kp LALT>
+                , <&macro_tap &kp SPACE>
+                , <&macro_wait_time 150>
+                , <&macro_tap &kp X>
+                , <&macro_release &kp LALT>
+                ;
+        };
+
         bt0: bt0 {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
