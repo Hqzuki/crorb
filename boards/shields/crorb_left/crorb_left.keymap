@@ -45,7 +45,8 @@
 
 /* Held Space (WINDOW layer 5): ball strokes move the focused window, as the
  * old arrow double-taps did. Left/right snap it to that half of the screen;
- * up/down are Mac maximize/minimize, Windows move to the left/right monitor. */
+ * up maximizes (Mac Cmd+Up, Windows &win_max = Alt+Space, X); down is Mac
+ * minimize, Windows move to the next monitor (Win+Shift+Right). */
 / {
     window_gesture: window_gesture {
         compatible = "zmk,input-processor-mouse-gesture";
@@ -71,7 +72,7 @@
 
         window_up {
             pattern = <GESTURE_UP>;
-            win-bindings = <&kp LG(LS(LEFT))>;
+            win-bindings = <&win_max>;
             mac-bindings = <&kp LG(UP)>;
         };
 
