@@ -208,10 +208,10 @@
      * BLE split, so the cadence jitters):
      * - start/min-events lowered and release/gesture-timeout raised so a
      *   flick arms reliably despite bursty arrival;
-     * - the module's defaults (decay 990, friction 35) assume 8 ms ticks
-     *   and slow ball speeds; at 15 ms ticks they coasted ~100x the release
-     *   speed and ran into the span cap. decay 960 (~250 ms half-life),
-     *   friction 300 and stop 6 give ~25x and a firm end. */
+     * - the coast is Coron's: 8 ms ticks, the module's default decay and
+     *   friction, stop 1. The old 15 ms tick + stop 6 (decay 960, friction
+     *   300) ended in whole-notch steps that Windows showed as jerky
+     *   scrolling (user 2026-12-07); Coron's 8 ms coast is smooth there. */
     scroll_inertia: scroll_inertia {
         compatible = "zmk,input-processor-scroll-inertia";
         #input-processor-cells = <0>;
@@ -224,12 +224,8 @@
         min-events = <4>;
         release = <60>;
         gesture-timeout = <150>;
-        tick = <15>;
-        decay-fast = <960>;
-        decay-slow = <960>;
-        decay-tail = <960>;
-        friction = <300>;
-        stop = <6>;
+        tick = <8>;
+        stop = <1>;
         limit = <300>;
         span = <2000>;
     };
