@@ -7,6 +7,7 @@
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/modifiers.h>
 #include <dt-bindings/zmk/pointing.h>
 
 &mt {
@@ -113,6 +114,16 @@
 
 
 
+        /* WIN Enter: Ctrl+Enter runs win_max (maximize the window) instead;
+         * Ctrl is not sent with it. Enter alone is plain Enter. */
+        ent_max: ent_max {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            display-name = "Enter / Ctrl: maximize";
+            bindings = <&kp ENTER>, <&win_max>;
+            mods = <(MOD_LCTL | MOD_RCTL)>;
+        };
+
         enc_off: enc_off {
             compatible = "zmk,behavior-sensor-rotate";
             #sensor-binding-cells = <0>;
@@ -151,7 +162,7 @@
             display-name = "WIN";
             bindings = <
 &kp ESC         &kp Q         &kp W         &kp E      &kp R        &kp T                               &kp Y  &kp U      &kp I      &kp O      &mt EQUAL MINUS  &kp BACKSPACE
-&kp TAB         &kp A         &kp S         &kp D      &kp F        &kp G                               &kp H  &kp J      &kp K      &kp L      &kp P            &kp ENTER
+&kp TAB         &kp A         &kp S         &kp D      &kp F        &kp G                               &kp H  &kp J      &kp K      &kp L      &kp P            &ent_max
 &kp LEFT_SHIFT  &kp Z         &kp X         &kp C      &kp V        &kp B  &lt 4 PSCRN  &lt (4) LC(N0)  &kp N  &kp M      &kp COMMA  &kp DOT    &nav_hold_tap SQT UP          &mt SEMICOLON SLASH
 &kp LCTRL       &kp LEFT_WIN  &kp LEFT_ALT  &lt 5 SPACE  &lt 6 LANG2  &mo 7                               &mo 3  &lt 2 LANG1             &kp LEFT   &kp DOWN        &kp RIGHT
             >;
