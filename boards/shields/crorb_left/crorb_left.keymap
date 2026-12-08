@@ -212,7 +212,14 @@
      * - the coast is Coron's: 8 ms ticks, the module's default decay and
      *   friction, stop 1. The old 15 ms tick + stop 6 (decay 960, friction
      *   300) ended in whole-notch steps that Windows showed as jerky
-     *   scrolling (user 2026-12-07); Coron's 8 ms coast is smooth there. */
+     *   scrolling (user 2026-12-07); Coron's 8 ms coast is smooth there.
+     * - coast starts only after the ball stops (release), never mid-roll:
+     *   the module by default hands over as soon as the roll slows to 85 %
+     *   of its peak, which jerked scrolling mid-gesture (user 2026-12-08).
+     *   decel-ratio 0 turns that off, as in matsumaru-t/zmk-inertial-scroll
+     *   and juichi50iii/zmk-inertia (coast only after silence). Touching
+     *   the ball during a coast hands control straight back to the finger
+     *   (handoff-ms 0, suppress-limit 1) instead of ignoring it. */
     scroll_inertia: scroll_inertia {
         compatible = "zmk,input-processor-scroll-inertia";
         #input-processor-cells = <0>;
@@ -227,6 +234,9 @@
         gesture-timeout = <150>;
         tick = <8>;
         stop = <1>;
+        decel-ratio = <0>;
+        handoff-ms = <0>;
+        suppress-limit = <1>;
         limit = <300>;
         span = <2000>;
     };
