@@ -193,14 +193,16 @@
          * after WIN so NUM, FN, BLUETOOTH, WINDOW, PAN, GESTURE and MOUSE all
          * sit above it and behave exactly as on MAC/WIN; its &trans keys fall
          * through to WIN or MAC. Right pinky column is P / H / B
-         * (plain B, no Up on hold); = and ' are not on it. No sensor-bindings: the
-         * knobs fall through to MAC/WIN. */
+         * (plain B, no Up on hold). The symbols missing from Onishi sit on
+         * holds of its own symbol keys, like MAC/WIN's &mt keys: - hold =,
+         * . hold ', ; hold /. No sensor-bindings: the knobs fall through to
+         * MAC/WIN. */
         ONISHI {
             display-name = "ONISHI";
             bindings = <
-&trans  &kp Q  &kp L  &kp U  &kp COMMA  &kp DOT                        &kp F  &kp W  &kp R  &kp Y  &kp P               &trans
-&trans  &kp E  &kp I  &kp A  &kp O      &kp MINUS                      &kp K  &kp T  &kp N  &kp S  &kp H               &trans
-&trans  &kp Z  &kp X  &kp C  &kp V      &kp SEMICOLON  &trans  &trans  &kp G  &kp D  &kp M  &kp J  &kp B               &trans
+&trans  &kp Q  &kp L  &kp U  &kp COMMA  &mt SQT DOT                    &kp F  &kp W  &kp R  &kp Y  &kp P               &trans
+&trans  &kp E  &kp I  &kp A  &kp O      &mt EQUAL MINUS                &kp K  &kp T  &kp N  &kp S  &kp H               &trans
+&trans  &kp Z  &kp X  &kp C  &kp V      &mt SLASH SEMICOLON  &trans  &trans  &kp G  &kp D  &kp M  &kp J  &kp B               &trans
 &trans  &trans &trans &trans &trans     &trans                         &trans &trans        &trans &trans              &trans
             >;
         };
