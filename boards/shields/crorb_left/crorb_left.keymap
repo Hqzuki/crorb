@@ -238,13 +238,13 @@
         start = <30>;
         move = <64>;
         min-events = <4>;
-        release = <60>;
+        release = <45>;
         gesture-timeout = <150>;
         tick = <15>;
         stop = <1>;
         decel-ratio = <0>;
-        handoff-ms = <0>;
-        suppress-limit = <1>;
+        handoff-ms = <100>;
+        suppress-limit = <27>;
         limit = <300>;
         span = <2000>;
     };
