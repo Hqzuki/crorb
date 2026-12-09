@@ -112,6 +112,33 @@
             bindings = <&kp>, <&kp>;
         };
 
+        /* NUM symbol keys: tap = first symbol, hold = second. Tap-preferred
+         * so fast symbol runs never turn into holds. The pair macros take no
+         * parameter, so their cell is passed as 0. */
+        sym_ht: sym_ht {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&kp>, <&kp>;
+        };
+
+        sym_paren: sym_paren {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&kp>, <&pair_paren>;
+        };
+
+        sym_brace: sym_brace {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&pair_square>, <&pair_brace>;
+        };
+
 
 
         enc_off: enc_off {
@@ -163,18 +190,20 @@
         };
 
         /* NUM (hold LANG1: &lt 2 LANG1, right thumb): numbers on the left
-         * hand, every symbol on the right hand. Shifted number-row symbols in
-         * number-row order (! @ # $ % over ^ & *), then the pairs (the pair
-         * macros stand in for single brackets), then the rest with , and .
-         * under their usual keys; = ' / (missing from ONISHI) on the arrow
-         * keys of the bottom row. */
+         * hand, all 20 symbols on 10 right-hand keys laid out like 1-5 / 6-0
+         * (rows 2 and 3). Tap = that number's shifted symbol (9 and 0 give
+         * the () and {} pairs, which stand in for single brackets); hold =
+         * another symbol:
+         *   tap   !  @  #  $  %     ^  &  *  ()  {}
+         *   hold  =  '  /  \  `     ~  _  ,  .   []
+         * , and . sit on their usual keys; = ' / are missing from ONISHI. */
         NUM {
             display-name = "NUM";
             bindings = <
-&kp N1  &kp N2  &kp N3  &none  &none  &none                &kp EXCL        &kp AT         &kp HASH        &kp DLLR        &kp PRCNT       &kp BACKSPACE
-&kp N4  &kp N5  &kp N6  &none  &none  &none                &kp CARET       &kp AMPS       &kp STAR        &pair_square    &pair_paren     &pair_brace
-&kp N7  &kp N8  &kp N9  &none  &none  &none  &none  &none  &kp UNDERSCORE  &kp TILDE      &kp COMMA       &kp PERIOD      &kp GRAVE       &kp BACKSLASH
-&kp N0  &none   &none   &none         &none           &none                        &none  &none         &kp EQUAL  &kp SQT  &kp SLASH
+&kp N1  &kp N2  &kp N3  &none  &none  &none                &none                      &none                      &none                     &none                       &none                   &kp BACKSPACE
+&kp N4  &kp N5  &kp N6  &none  &none  &none                &sym_ht EQUAL EXCL         &sym_ht SQT AT             &sym_ht SLASH HASH        &sym_ht BACKSLASH DLLR      &sym_ht GRAVE PRCNT     &none
+&kp N7  &kp N8  &kp N9  &none  &none  &none  &none  &none  &sym_ht TILDE CARET        &sym_ht UNDERSCORE AMPS    &sym_ht COMMA STAR        &sym_paren PERIOD 0         &sym_brace 0 0          &none
+&kp N0  &none   &none   &none         &none           &none                        &none  &none         &none  &none  &none
             >;
 
             sensor-bindings = <&enc_off &enc_off>;
