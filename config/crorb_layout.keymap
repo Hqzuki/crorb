@@ -163,12 +163,13 @@
         };
 
         /* NUM (hold LANG1: &lt 2 LANG1, right thumb): numbers, symbols and
-         * pairs on the left hand. */
+         * pairs on the left hand; the shifted number-row symbols on the right
+         * hand in number-row order (! @ # $ % over ^ & * ( )). */
         NUM {
             display-name = "NUM";
             bindings = <
-&kp N1  &kp N2  &kp N3  &pair_square  &pair_paren     &kp BACKSLASH                &none  &none  &none  &none  &none  &kp BACKSPACE
-&kp N4  &kp N5  &kp N6  &kp TILDE     &kp UNDERSCORE  &pair_brace                  &none  &none  &none  &none  &none  &none
+&kp N1  &kp N2  &kp N3  &pair_square  &pair_paren     &kp BACKSLASH                &kp EXCL   &kp AT    &kp HASH  &kp DLLR  &kp PRCNT  &kp BACKSPACE
+&kp N4  &kp N5  &kp N6  &kp TILDE     &kp UNDERSCORE  &pair_brace                  &kp CARET  &kp AMPS  &kp STAR  &kp LPAR  &kp RPAR   &none
 &kp N7  &kp N8  &kp N9  &kp GRAVE     &kp COMMA       &kp PERIOD     &none  &none  &none  &none  &none  &none  &none  &none
 &kp N0  &none   &none   &none         &none           &none                        &none  &none         &none  &none  &none
             >;
