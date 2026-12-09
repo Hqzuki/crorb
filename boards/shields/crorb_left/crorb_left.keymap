@@ -232,6 +232,10 @@
      *   suppress-limit 27 (~400 ms of 15 ms reports, the module's 50 x 8 ms)
      *   absorb the ball's own slowing spin after a flick; with 0 / 1 the
      *   first slower report killed the coast and it restarted lower.
+     * - release 35: a log after flashing still showed a ~67 ms hold at the
+     *   hand-over (45 + one 15 ms tick) that felt like a small hitch
+     *   (user 2026-12-09). 35 sits just above the common 33 ms BLE gap
+     *   (two reports in one) so a steady roll does not trigger a coast.
      * - tick 15 = the PAW3222 poll and the host interval (15 ms). The
      *   coast adds one tracked velocity (counts per sensor report) every
      *   tick, so an 8 ms tick coasted ~1.9x faster than the finger had
@@ -250,7 +254,7 @@
         start = <30>;
         move = <64>;
         min-events = <4>;
-        release = <45>;
+        release = <35>;
         gesture-timeout = <150>;
         tick = <15>;
         stop = <1>;
