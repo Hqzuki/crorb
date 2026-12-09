@@ -232,7 +232,13 @@
      *   suppress-limit 27 (~400 ms of 15 ms reports, the module's 50 x 8 ms)
      *   absorb the ball's own slowing spin after a flick; with 0 / 1 the
      *   first slower report killed the coast and it restarted lower.
-     * - release 35: a log after flashing still showed a ~67 ms hold at the
+     * - decel hand-over back on (module default 850 / 3 samples), so
+     *   decel-ratio 0 above no longer applies: a log (user 2026-12-09)
+     *   showed the regular jerk is each finger lift between strokes, a
+     *   50-67 ms blank while waiting for release. Handing over while the
+     *   roll slows leaves no blank. Its mid-scroll jerk on 12-08 came with
+     *   the 8 ms tick, which coasted ~1.9x faster than the finger.
+     * - release 35 (fallback when the roll stops dead): a log after flashing still showed a ~67 ms hold at the
      *   hand-over (45 + one 15 ms tick) that felt like a small hitch
      *   (user 2026-12-09). 35 sits just above the common 33 ms BLE gap
      *   (two reports in one) so a steady roll does not trigger a coast.
@@ -258,7 +264,6 @@
         gesture-timeout = <150>;
         tick = <15>;
         stop = <1>;
-        decel-ratio = <0>;
         handoff-ms = <100>;
         suppress-limit = <27>;
         limit = <300>;
