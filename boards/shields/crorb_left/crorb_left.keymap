@@ -85,8 +85,15 @@
 };
 
 &zip_axis_lock {
-    /* Lock promptly after movement starts; retain 1.4x dominance filtering. */
-    lock-threshold = <8>;
+    /* Lock on the first report (1.4x dominance kept) and hold the lock for
+     * 300 ms of silence. Scroll log on Mac (user 2026-12-09): every
+     * hand-over to inertia came with a stray horizontal notch (dx -120)
+     * right after the release gap, and more during the coast. Pre-lock
+     * X counts (threshold 8) and the lock timing out after 80 ms (the
+     * release gap is 45-60 ms plus a tick) let the ball's sideways jitter
+     * reach scroll_inertia (axis 0), which then coasted it as HWHEEL. */
+    lock-threshold = <1>;
+    idle-timeout-ms = <300>;
 };
 
 /* Layer-tap keys switch the layer the moment they are pressed
