@@ -225,12 +225,9 @@
      *   tick, so an 8 ms tick coasted ~1.9x faster than the finger had
      *   been scrolling and the 8 ms output beat against 15 ms reports:
      *   a jerk right at release (user 2026-12-09).
-     * - start 60 = Coron's 16 in our units: Coron reports 400 CPI every
-     *   8 ms, this chain sees ~800 CPI every 15 ms, 3.75x per report (move
-     *   64 already equals Coron's 32 x 2). At start 30 an ordinary steady
-     *   scroll armed the coast once 64 counts had gone by, and the next
-     *   BLE gap over 60 ms then fired a coast mid-scroll: a jerk a fixed
-     *   distance after starting (user 2026-12-09). */
+     * - start stays 30: start 60 (Coron's 16 scaled to this sensor) left
+     *   almost no inertia for light flicks and did not cure the jerk
+     *   (user 2026-12-09), so the jerk is not the coast arming. */
     scroll_inertia: scroll_inertia {
         compatible = "zmk,input-processor-scroll-inertia";
         #input-processor-cells = <0>;
@@ -238,7 +235,7 @@
         layer = <6>;
         scale = <1>;
         scale-div = <12>;
-        start = <60>;
+        start = <30>;
         move = <64>;
         min-events = <4>;
         release = <60>;
