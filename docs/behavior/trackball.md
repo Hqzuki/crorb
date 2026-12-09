@@ -21,15 +21,15 @@ PAW3222をXIAO BLE（Peripheral）へ接続し、ボールの動きをZMKのinpu
 
 ## PANとGESTURE
 
-- **PAN（レイヤー6）**：X方向を横スクロールへ変換します。軸ロックで動き始めの方向を早めに固定し、スクロール量は`zip_scroll_scaler 1 12`です。弾くと慣性スクロールが続きます（`zmk-input-processor-scroll-inertia`）。
-- **GESTURE（レイヤー7）**：軸ロック後のボール方向をジェスチャーとして解釈し、カーソル移動は出しません。設定はストローク100、移動閾値6、クールダウン250 ms、eager mode有効です。
+- **PAN（レイヤー7）**：X方向を横スクロールへ変換します。軸ロックで動き始めの方向を早めに固定し、スクロール量は`zip_scroll_scaler 1 12`です。弾くと慣性スクロールが続きます（`zmk-input-processor-scroll-inertia`）。
+- **GESTURE（レイヤー8）**：軸ロック後のボール方向をジェスチャーとして解釈し、カーソル移動は出しません。設定はストローク100、移動閾値6、クールダウン250 ms、eager mode有効です。
 - 左右ジェスチャーは仮想デスクトップ移動、上下ジェスチャーはOSのウィンドウ概要操作を送ります。Windows系はWin+Tab、Mac系はControl+↑／↓です。左右はWindows系がWin+Control+←／→、Mac系がControl+←／→です。
-- **WINDOW（レイヤー5、Space長押し）**：GESTUREと同じ設定の別ジェスチャーで、左右はウィンドウを左／右に寄せる（Win／Mac共通でWin(Cmd)+←／→）、上下はMacがCmd+↑／↓、WindowsがWin+Shift+←／→（隣のモニターへ）です。AML中でもこちらが優先されます。
+- **WINDOW（レイヤー6、Space長押し）**：GESTUREと同じ設定の別ジェスチャーで、左右はウィンドウを左／右に寄せる（Win／Mac共通でWin(Cmd)+←／→）、上下はMacがCmd+↑／↓、WindowsがWin+Shift+←／→（隣のモニターへ）です。AML中でもこちらが優先されます。
 - OS別のキー列は`boards/shields/crorb_left/crorb_left.keymap`で定義されています。
 
 ## 自動マウスレイヤー（AML）
 
-- **開始**：150 ms以内に40カウント（分周前。従来の20カウントと同じ距離）以上ボールが動くとMOUSE（レイヤー8）に入ります。時間では解除しません。
+- **開始**：150 ms以内に40カウント（分周前。従来の20カウントと同じ距離）以上ボールが動くとMOUSE（レイヤー9）に入ります。時間では解除しません。
 - **解除**：LANG1／LANG2を送ったとき（タップ）。LANG2キーの長押し（PAN）やLANG1キーの長押し（NUM）では解除しません。Shiftだけ押して文字キーを打ったとき、FN／NUMで何か打ったときも解除します。
 - **他のレイヤー**：FN／NUM／BLUETOOTH／PAN／GESTURE／WINDOW（Space長押し）を押している間はAMLを一時停止し、離すとMOUSEに戻ります。
 - **MOUSEレイヤーのキー**：文字キーは単独では何も出ず、Cmd／Ctrl／Altを押している間だけ下のキーを送ります。Spaceは普通のSpaceで、長押しするとWINDOWになります。Windowsでは Win＋マウスボタン位置のキーで元のキー（Win+Lなど）を送ります。修飾キー・矢印・レイヤーキーはそのまま使えます。ノブはAML中もMAC／WINと同じ動作です（MOUSEにはノブの割当を置かない。Keymap Editorでは空欄に見える）。

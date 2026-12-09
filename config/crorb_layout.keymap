@@ -140,7 +140,6 @@
         };
 
 
-
         enc_off: enc_off {
             compatible = "zmk,behavior-sensor-rotate";
             #sensor-binding-cells = <0>;
@@ -148,13 +147,13 @@
         };
     };
 
-    /* Lang1 (45) + Lang2 (42) together toggles the ONISHI layer (9). */
+    /* Lang1 (45) + Lang2 (42) together toggles the ONISHI layer (2). */
     combos {
         compatible = "zmk,combos";
         onishi_toggle {
             timeout-ms = <60>;
             key-positions = <42 45>;
-            bindings = <&tog 9>;
+            bindings = <&tog 2>;
         };
     };
 
@@ -166,8 +165,8 @@
             bindings = <
 &kp ESC         &kp Q      &kp W         &kp E      &kp R        &kp T                                      &kp Y  &kp U      &kp I      &kp O      &mt EQUAL MINUS  &kp BACKSPACE
 &kp TAB         &kp A      &kp S         &kp D      &kp F        &kp G                                      &kp H  &kp J      &kp K      &kp L      &kp P            &kp ENTER
-&kp LEFT_SHIFT  &kp Z      &kp X         &kp C      &kp V        &kp B  &lt (4) LG(LS(N3))  &lt (4) LG(N0)  &kp N  &kp M      &kp COMMA  &kp DOT    &nav_hold_tap SQT UP          &mt SEMICOLON SLASH
-&kp LEFT_GUI    &kp LCTRL  &kp LEFT_ALT  &lt 5 SPACE  &lt 6 LANG2  &mo 7                                      &mo 3  &lt 2 LANG1             &kp LEFT   &kp DOWN        &kp RIGHT
+&kp LEFT_SHIFT  &kp Z      &kp X         &kp C      &kp V        &kp B  &lt (5) LG(LS(N3))  &lt (5) LG(N0)  &kp N  &kp M      &kp COMMA  &kp DOT    &nav_hold_tap SQT UP          &mt SEMICOLON SLASH
+&kp LEFT_GUI    &kp LCTRL  &kp LEFT_ALT  &lt 6 SPACE  &lt 7 LANG2  &mo 8                                      &mo 4  &lt 3 LANG1             &kp LEFT   &kp DOWN        &kp RIGHT
             >;
 
             sensor-bindings =
@@ -180,8 +179,8 @@
             bindings = <
 &kp ESC         &kp Q         &kp W         &kp E      &kp R        &kp T                               &kp Y  &kp U      &kp I      &kp O      &mt EQUAL MINUS  &kp BACKSPACE
 &kp TAB         &kp A         &kp S         &kp D      &kp F        &kp G                               &kp H  &kp J      &kp K      &kp L      &kp P            &kp ENTER
-&kp LEFT_SHIFT  &kp Z         &kp X         &kp C      &kp V        &kp B  &lt 4 PSCRN  &lt (4) LC(N0)  &kp N  &kp M      &kp COMMA  &kp DOT    &nav_hold_tap SQT UP          &mt SEMICOLON SLASH
-&kp LCTRL       &kp LEFT_WIN  &kp LEFT_ALT  &lt 5 SPACE  &lt 6 LANG2  &mo 7                               &mo 3  &lt 2 LANG1             &kp LEFT   &kp DOWN        &kp RIGHT
+&kp LEFT_SHIFT  &kp Z         &kp X         &kp C      &kp V        &kp B  &lt 5 PSCRN  &lt (5) LC(N0)  &kp N  &kp M      &kp COMMA  &kp DOT    &nav_hold_tap SQT UP          &mt SEMICOLON SLASH
+&kp LCTRL       &kp LEFT_WIN  &kp LEFT_ALT  &lt 6 SPACE  &lt 7 LANG2  &mo 8                               &mo 4  &lt 3 LANG1             &kp LEFT   &kp DOWN        &kp RIGHT
             >;
 
             sensor-bindings =
@@ -189,7 +188,24 @@
                 <&inc_dec_kp (LC(EQUAL)) LC(MINUS)>;
         };
 
-        /* NUM (hold LANG1: &lt 2 LANG1, right thumb): numbers on the left
+        /* ONISHI (2, trial): Onishi layout (大西配列) letters over MAC/WIN.
+         * Lang1 + Lang2 together toggles it (combo onishi_toggle). Right
+         * after WIN so NUM, FN, BLUETOOTH, WINDOW, PAN, GESTURE and MOUSE all
+         * sit above it and behave exactly as on MAC/WIN; its &trans keys fall
+         * through to WIN or MAC. Right pinky column is P / H / B
+         * (plain B, no Up on hold); = and ' are not on it. No sensor-bindings: the
+         * knobs fall through to MAC/WIN. */
+        ONISHI {
+            display-name = "ONISHI";
+            bindings = <
+&trans  &kp Q  &kp L  &kp U  &kp COMMA  &kp DOT                        &kp F  &kp W  &kp R  &kp Y  &kp P               &trans
+&trans  &kp E  &kp I  &kp A  &kp O      &kp MINUS                      &kp K  &kp T  &kp N  &kp S  &kp H               &trans
+&trans  &kp Z  &kp X  &kp C  &kp V      &kp SEMICOLON  &trans  &trans  &kp G  &kp D  &kp M  &kp J  &kp B               &trans
+&trans  &trans &trans &trans &trans     &trans                         &trans &trans        &trans &trans              &trans
+            >;
+        };
+
+        /* NUM (hold LANG1: &lt 3 LANG1, right thumb): numbers on the left
          * hand, all 20 symbols on 10 right-hand keys laid out like 1-5 / 6-0
          * (rows 2 and 3, the five outer columns). Tap = that number's shifted symbol (9 and 0 give
          * the () and {} pairs, which stand in for single brackets); hold =
@@ -209,7 +225,7 @@
             sensor-bindings = <&enc_off &enc_off>;
         };
 
-        /* FN (held &mo 3, right thumb): F1-F12 in the left three columns. */
+        /* FN (held &mo 4, right thumb): F1-F12 in the left three columns. */
         FN {
             display-name = "FN";
             bindings = <
@@ -234,7 +250,7 @@
             sensor-bindings = <&enc_off &enc_off>;
         };
 
-        /* Held Space (&lt 5 SPACE): the ball moves windows (gestures in
+        /* Held Space (&lt 6 SPACE): the ball moves windows (gestures in
          * crorb_left.keymap); keys fall through. */
         WINDOW {
             display-name = "WINDOW";
@@ -283,20 +299,5 @@
              * through to MAC/WIN in AML. &trans cannot be used for knobs. */
         };
 
-        /* ONISHI (9, trial, rarely used): Onishi layout (大西配列) letters.
-         * Lang1 + Lang2 together toggles it (combo onishi_toggle). Last layer,
-         * so the other layer numbers stay as they are; while it is on its
-         * letters sit above NUM/FN/MOUSE. Right pinky column is P / H / B
-         * (plain B, no Up on hold); = and ' are not on it. No sensor-bindings: the
-         * knobs fall through to MAC/WIN. */
-        ONISHI {
-            display-name = "ONISHI";
-            bindings = <
-&trans  &kp Q  &kp L  &kp U  &kp COMMA  &kp DOT                        &kp F  &kp W  &kp R  &kp Y  &kp P               &trans
-&trans  &kp E  &kp I  &kp A  &kp O      &kp MINUS                      &kp K  &kp T  &kp N  &kp S  &kp H               &trans
-&trans  &kp Z  &kp X  &kp C  &kp V      &kp SEMICOLON  &trans  &trans  &kp G  &kp D  &kp M  &kp J  &kp B               &trans
-&trans  &trans &trans &trans &trans     &trans                         &trans &trans        &trans &trans              &trans
-            >;
-        };
     };
 };
