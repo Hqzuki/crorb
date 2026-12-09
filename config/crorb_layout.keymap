@@ -162,15 +162,17 @@
                 <&inc_dec_kp (LC(EQUAL)) LC(MINUS)>;
         };
 
-        /* NUM (hold LANG1: &lt 2 LANG1, right thumb): numbers, symbols and
-         * pairs on the left hand; the shifted number-row symbols on the right
-         * hand in number-row order (! @ # $ % over ^ & * ( )). */
+        /* NUM (hold LANG1: &lt 2 LANG1, right thumb): numbers on the left
+         * hand, every symbol on the right hand. Shifted number-row symbols in
+         * number-row order (! @ # $ % over ^ & *), then the pairs (the pair
+         * macros stand in for single brackets), then the rest with , and .
+         * under their usual keys. */
         NUM {
             display-name = "NUM";
             bindings = <
-&kp N1  &kp N2  &kp N3  &pair_square  &pair_paren     &kp BACKSLASH                &kp EXCL   &kp AT    &kp HASH  &kp DLLR  &kp PRCNT  &kp BACKSPACE
-&kp N4  &kp N5  &kp N6  &kp TILDE     &kp UNDERSCORE  &pair_brace                  &kp CARET  &kp AMPS  &kp STAR  &kp LPAR  &kp RPAR   &none
-&kp N7  &kp N8  &kp N9  &kp GRAVE     &kp COMMA       &kp PERIOD     &none  &none  &none  &none  &none  &none  &none  &none
+&kp N1  &kp N2  &kp N3  &none  &none  &none                &kp EXCL        &kp AT         &kp HASH        &kp DLLR        &kp PRCNT       &kp BACKSPACE
+&kp N4  &kp N5  &kp N6  &none  &none  &none                &kp CARET       &kp AMPS       &kp STAR        &pair_square    &pair_paren     &pair_brace
+&kp N7  &kp N8  &kp N9  &none  &none  &none  &none  &none  &kp UNDERSCORE  &kp TILDE      &kp COMMA       &kp PERIOD      &kp GRAVE       &kp BACKSLASH
 &kp N0  &none   &none   &none         &none           &none                        &none  &none         &none  &none  &none
             >;
 
