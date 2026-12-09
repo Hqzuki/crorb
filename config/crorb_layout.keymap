@@ -287,14 +287,14 @@
          * Lang1 + Lang2 together toggles it (combo onishi_toggle). Last layer,
          * so the other layer numbers stay as they are; while it is on its
          * letters sit above NUM/FN/MOUSE. Right pinky column is P / H / B
-         * (tap B, hold Up); = and ' are not on it. No sensor-bindings: the
+         * (plain B, no Up on hold); = and ' are not on it. No sensor-bindings: the
          * knobs fall through to MAC/WIN. */
         ONISHI {
             display-name = "ONISHI";
             bindings = <
 &trans  &kp Q  &kp L  &kp U  &kp COMMA  &kp DOT                        &kp F  &kp W  &kp R  &kp Y  &kp P               &trans
 &trans  &kp E  &kp I  &kp A  &kp O      &kp MINUS                      &kp K  &kp T  &kp N  &kp S  &kp H               &trans
-&trans  &kp Z  &kp X  &kp C  &kp V      &kp SEMICOLON  &trans  &trans  &kp G  &kp D  &kp M  &kp J  &nav_hold_tap UP B  &trans
+&trans  &kp Z  &kp X  &kp C  &kp V      &kp SEMICOLON  &trans  &trans  &kp G  &kp D  &kp M  &kp J  &kp B               &trans
 &trans  &trans &trans &trans &trans     &trans                         &trans &trans        &trans &trans              &trans
             >;
         };
