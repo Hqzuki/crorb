@@ -219,7 +219,12 @@
      *   decel-ratio 0 turns that off, as in matsumaru-t/zmk-inertial-scroll
      *   and juichi50iii/zmk-inertia (coast only after silence). Touching
      *   the ball during a coast hands control straight back to the finger
-     *   (handoff-ms 0, suppress-limit 1) instead of ignoring it. */
+     *   (handoff-ms 0, suppress-limit 1) instead of ignoring it.
+     * - tick 15 = the PAW3222 poll and the host interval (15 ms). The
+     *   coast adds one tracked velocity (counts per sensor report) every
+     *   tick, so an 8 ms tick coasted ~1.9x faster than the finger had
+     *   been scrolling and the 8 ms output beat against 15 ms reports:
+     *   a jerk right at release (user 2026-12-09). */
     scroll_inertia: scroll_inertia {
         compatible = "zmk,input-processor-scroll-inertia";
         #input-processor-cells = <0>;
@@ -232,7 +237,7 @@
         min-events = <4>;
         release = <60>;
         gesture-timeout = <150>;
-        tick = <8>;
+        tick = <15>;
         stop = <1>;
         decel-ratio = <0>;
         handoff-ms = <0>;
