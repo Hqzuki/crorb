@@ -217,9 +217,14 @@
      *   the module by default hands over as soon as the roll slows to 85 %
      *   of its peak, which jerked scrolling mid-gesture (user 2026-12-08).
      *   decel-ratio 0 turns that off, as in matsumaru-t/zmk-inertial-scroll
-     *   and juichi50iii/zmk-inertia (coast only after silence). Touching
-     *   the ball during a coast hands control straight back to the finger
-     *   (handoff-ms 0, suppress-limit 1) instead of ignoring it.
+     *   and juichi50iii/zmk-inertia (coast only after silence).
+     * - the finger-to-coast seam (user 2026-12-09: slow scrolling is smooth,
+     *   the jerk is where inertia takes over): release 45 = 3 missed 15 ms
+     *   reports, as the module's 24 ms is 3 of its 8 ms frames; 60 froze
+     *   the screen for 4 frames before the coast began. handoff-ms 100 and
+     *   suppress-limit 27 (~400 ms of 15 ms reports, the module's 50 x 8 ms)
+     *   absorb the ball's own slowing spin after a flick; with 0 / 1 the
+     *   first slower report killed the coast and it restarted lower.
      * - tick 15 = the PAW3222 poll and the host interval (15 ms). The
      *   coast adds one tracked velocity (counts per sensor report) every
      *   tick, so an 8 ms tick coasted ~1.9x faster than the finger had
