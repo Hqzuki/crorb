@@ -104,6 +104,26 @@
 
     behaviors {
 
+        /* BS key: Ctrl+Alt+BS sends Ctrl+Alt+Delete (Windows security
+         * screen; on Mac, Ctrl+Option+forward Delete). Ctrl alone or Alt alone keeps
+         * BS (word delete etc.). Two nested mod-morphs, so both mods are
+         * needed; keep-mods leaves Ctrl and Alt held for the Delete. */
+        bs_alt: bs_alt {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp BACKSPACE>, <&kp DELETE>;
+            mods = <(MOD_LALT | MOD_RALT)>;
+            keep-mods = <(MOD_LALT | MOD_RALT)>;
+        };
+
+        bs_del: bs_del {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp BACKSPACE>, <&bs_alt>;
+            mods = <(MOD_LCTL | MOD_RCTL)>;
+            keep-mods = <(MOD_LCTL | MOD_RCTL)>;
+        };
+
         nav_hold_tap: nav_hold_tap {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
@@ -163,7 +183,7 @@
         MAC {
             display-name = "MAC";
             bindings = <
-&kp ESC         &kp Q      &kp W         &kp E      &kp R        &kp T                                      &kp Y  &kp U      &kp I      &kp O      &mt EQUAL MINUS  &kp BACKSPACE
+&kp ESC         &kp Q      &kp W         &kp E      &kp R        &kp T                                      &kp Y  &kp U      &kp I      &kp O      &mt EQUAL MINUS  &bs_del
 &kp TAB         &kp A      &kp S         &kp D      &kp F        &kp G                                      &kp H  &kp J      &kp K      &kp L      &kp P            &kp ENTER
 &kp LEFT_SHIFT  &kp Z      &kp X         &kp C      &kp V        &kp B  &lt (5) LG(LS(N3))  &lt (5) LG(N0)  &kp N  &kp M      &kp COMMA  &kp DOT    &nav_hold_tap SQT UP          &mt SEMICOLON SLASH
 &kp LEFT_GUI    &kp LCTRL  &kp LEFT_ALT  &lt 6 SPACE  &lt 7 LANG2  &mo 8                                      &mo 4  &lt 3 LANG1             &kp LEFT   &kp DOWN        &kp RIGHT
@@ -177,7 +197,7 @@
         WIN {
             display-name = "WIN";
             bindings = <
-&kp ESC         &kp Q         &kp W         &kp E      &kp R        &kp T                               &kp Y  &kp U      &kp I      &kp O      &mt EQUAL MINUS  &kp BACKSPACE
+&kp ESC         &kp Q         &kp W         &kp E      &kp R        &kp T                               &kp Y  &kp U      &kp I      &kp O      &mt EQUAL MINUS  &bs_del
 &kp TAB         &kp A         &kp S         &kp D      &kp F        &kp G                               &kp H  &kp J      &kp K      &kp L      &kp P            &kp ENTER
 &kp LEFT_SHIFT  &kp Z         &kp X         &kp C      &kp V        &kp B  &lt 5 PSCRN  &lt (5) LC(N0)  &kp N  &kp M      &kp COMMA  &kp DOT    &nav_hold_tap SQT UP          &mt SEMICOLON SLASH
 &kp LCTRL       &kp LEFT_WIN  &kp LEFT_ALT  &lt 6 SPACE  &lt 7 LANG2  &mo 8                               &mo 4  &lt 3 LANG1             &kp LEFT   &kp DOWN        &kp RIGHT
