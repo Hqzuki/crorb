@@ -263,6 +263,13 @@
         release = <35>;
         gesture-timeout = <150>;
         tick = <15>;
+        /* Decay 980 per 15 ms tick ~ the module's 990 per 8 ms (Coron's
+         * feel). The default 990 at a 15 ms tick decayed per second like
+         * 0.99^66 instead of 0.99^125, so the coast ran about twice as long
+         * (user 2026-12-11: inertia too long). Lower = shorter. */
+        decay-fast = <980>;
+        decay-slow = <980>;
+        decay-tail = <980>;
         stop = <1>;
         handoff-ms = <100>;
         suppress-limit = <27>;
