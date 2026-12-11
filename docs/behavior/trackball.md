@@ -21,7 +21,7 @@ PAW3222をXIAO BLE（Peripheral）へ接続し、ボールの動きをZMKのinpu
 
 ## PANとGESTURE
 
-- **PAN（レイヤー7）**：X方向を横スクロールへ変換します。軸ロックで動き始めの方向を早めに固定し、スクロール量は`zip_scroll_scaler 1 12`です。弾くと慣性スクロールが続きます（`zmk-input-processor-scroll-inertia`）。
+- **PAN（レイヤー7）**：X方向を横スクロールへ変換します。軸ロックで動き始めの方向を早めに固定し、スクロール量は`zip_scroll_scaler 1 12`です。弾くと慣性スクロールが続きます（自前の`drivers/keymap/scroll_coast.c`）。ボールが止まって30 ms後、直前40 msの速さ（移動量÷時間）のまま続き、15 msごとに97%に減速して止まります。
 - **GESTURE（レイヤー8）**：軸ロック後のボール方向をジェスチャーとして解釈し、カーソル移動は出しません。設定はストローク100、移動閾値6、クールダウン250 ms、eager mode有効です。
 - 左右ジェスチャーは仮想デスクトップ移動、上下ジェスチャーはOSのウィンドウ概要操作を送ります。Windows系はWin+Tab、Mac系はControl+↑／↓です。左右はWindows系がWin+Control+←／→、Mac系がControl+←／→です。
 - **WINDOW（レイヤー6、Space長押し）**：GESTUREと同じ設定の別ジェスチャーで、左右はウィンドウを左／右に寄せる（Win／Mac共通でWin(Cmd)+←／→）、上下はMacがCmd+↑／↓、WindowsがWin+Shift+←／→（隣のモニターへ）です。AML中でもこちらが優先されます。

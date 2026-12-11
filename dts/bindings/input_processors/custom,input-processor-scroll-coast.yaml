@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: MIT
+description: |
+  Inertial scrolling (see drivers/keymap/scroll_coast.c). Place it after the
+  scroll mapper and before the scroll scaler, with scale / scale-div equal to
+  that scaler's arguments. Speeds are in pre-scaler scroll units per second.
+compatible: "custom,input-processor-scroll-coast"
+include: ip_zero_param.yaml
+properties:
+  layer:
+    type: int
+    default: -1
+    description: Layer that must stay active for the coast to run (-1 = any)
+  scale:
+    type: int
+    default: 1
+  scale-div:
+    type: int
+    default: 1
+  tick-ms:
+    type: int
+    default: 15
+    description: Interval between coast steps
+  release-ms:
+    type: int
+    default: 30
+    description: Silence after the last report before the coast starts
+  window-ms:
+    type: int
+    default: 40
+    description: Recent reports whose distance over time gives the coast speed
+  start:
+    type: int
+    default: 2000
+    description: Minimum speed that starts a coast
+  stop:
+    type: int
+    default: 80
+    description: The coast ends below this speed
+  limit:
+    type: int
+    default: 20000
+    description: Speed cap
+  decay:
+    type: int
+    default: 970
+    description: Speed kept per tick, in permille (lower = shorter coast)
+  credit-ms:
+    type: int
+    default: 60
+    description: A report this soon after the coast started is the same roll; the coast's output is taken off it
+  max-ms:
+    type: int
+    default: 3000
+    description: Safety cap on a coast's length

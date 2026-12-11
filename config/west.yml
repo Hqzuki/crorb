@@ -8,8 +8,6 @@ manifest:
       url-base: https://github.com/Hqzuki
     - name: ssbb
       url-base: https://github.com/ssbb
-    - name: mjmjm0101
-      url-base: https://github.com/mjmjm0101
   projects:
     # Pinned: last ZMK main verified by CI (2026-10-09). Bump deliberately.
     - name: zmk
@@ -28,9 +26,5 @@ manifest:
     - name: zmk-listeners
       remote: ssbb
       revision: c240ceaf353d3138bea7695eef17049b7ade995b
-    # Inertial scrolling on the PAN layer (same module as zmk-config-coron).
-    - name: zmk-input-processor-scroll-inertia
-      remote: mjmjm0101
-      revision: f7dadefee453d555fe066d13a3de3bb60739b45e
   self:
     path: config

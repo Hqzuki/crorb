@@ -91,7 +91,7 @@
      * right after the release gap, and more during the coast. Pre-lock
      * X counts (threshold 8) and the lock timing out after 80 ms (the
      * release gap is 45-60 ms plus a tick) let the ball's sideways jitter
-     * reach scroll_inertia (axis 0), which then coasted it as HWHEEL. */
+     * reach the inertia processor, which then coasted it as HWHEEL. */
     lock-threshold = <1>;
     idle-timeout-ms = <300>;
 };
@@ -143,7 +143,7 @@
         layers = <7>;
         input-processors = <&zip_xy_transform INPUT_TRANSFORM_XY_SWAP>,
             <&zip_xy_scaler 1 2>, <&zip_axis_lock>, <&zip_xy_to_scroll_mapper>,
-            <&scroll_inertia>, <&zip_scroll_scaler 1 12>;
+            <&scroll_coast>, <&zip_scroll_scaler 1 12>;
     };
 
     /* While FN, BLUETOOTH or NUM is held the ball does nothing: no cursor
@@ -199,72 +199,26 @@
         };
     };
 
-    /* Inertial scrolling on PAN (6), as on Coron. It sends scroll reports
-     * itself, so it sits after the direction transforms and its scale /
-     * scale-div match the scroll scaler that follows.
-     * Tuned for this PAW3222 (~800 counts per 15 ms report, delivered over
-     * BLE split, so the cadence jitters):
-     * - start/min-events lowered and release/gesture-timeout raised so a
-     *   flick arms reliably despite bursty arrival;
-     * - the coast is Coron's: 8 ms ticks, the module's default decay and
-     *   friction, stop 1. The old 15 ms tick + stop 6 (decay 960, friction
-     *   300) ended in whole-notch steps that Windows showed as jerky
-     *   scrolling (user 2026-12-07); Coron's 8 ms coast is smooth there.
-     * - coast starts only after the ball stops (release), never mid-roll:
-     *   the module by default hands over as soon as the roll slows to 85 %
-     *   of its peak, which jerked scrolling mid-gesture (user 2026-12-08).
-     *   decel-ratio 0 turns that off, as in matsumaru-t/zmk-inertial-scroll
-     *   and juichi50iii/zmk-inertia (coast only after silence).
-     * - the finger-to-coast seam (user 2026-12-09: slow scrolling is smooth,
-     *   the jerk is where inertia takes over): release 45 = 3 missed 15 ms
-     *   reports, as the module's 24 ms is 3 of its 8 ms frames; 60 froze
-     *   the screen for 4 frames before the coast began. handoff-ms 100 and
-     *   suppress-limit 27 (~400 ms of 15 ms reports, the module's 50 x 8 ms)
-     *   absorb the ball's own slowing spin after a flick; with 0 / 1 the
-     *   first slower report killed the coast and it restarted lower.
-     * - decel hand-over back on (module default 850 / 3 samples), so
-     *   decel-ratio 0 above no longer applies: a log (user 2026-12-09)
-     *   showed the regular jerk is each finger lift between strokes, a
-     *   50-67 ms blank while waiting for release. Handing over while the
-     *   roll slows leaves no blank. Its mid-scroll jerk on 12-08 came with
-     *   the 8 ms tick, which coasted ~1.9x faster than the finger.
-     * - release 35 (fallback when the roll stops dead): a log after flashing still showed a ~67 ms hold at the
-     *   hand-over (45 + one 15 ms tick) that felt like a small hitch
-     *   (user 2026-12-09). 35 sits just above the common 33 ms BLE gap
-     *   (two reports in one) so a steady roll does not trigger a coast.
-     * - tick 15 = the PAW3222 poll and the host interval (15 ms). The
-     *   coast adds one tracked velocity (counts per sensor report) every
-     *   tick, so an 8 ms tick coasted ~1.9x faster than the finger had
-     *   been scrolling and the 8 ms output beat against 15 ms reports:
-     *   a jerk right at release (user 2026-12-09).
-     * - start stays 30: start 60 (Coron's 16 scaled to this sensor) left
-     *   almost no inertia for light flicks and did not cure the jerk
-     *   (user 2026-12-09), so the jerk is not the coast arming. */
-    scroll_inertia: scroll_inertia {
-        compatible = "zmk,input-processor-scroll-inertia";
+    /* Inertial scrolling on PAN (7): drivers/keymap/scroll_coast.c, which
+     * replaced zmk-input-processor-scroll-inertia (user 2026-12-11: "a
+     * clunk, then the scroll carries on"). The ball's own scroll goes out
+     * untouched; 30 ms after the last report the scroll carries on at the
+     * speed of the last 40 ms of reports (distance over time, so bunched BLE
+     * packets do not read as double speed) and fades by decay/1000 per 15 ms
+     * tick. scale / scale-div match the zip_scroll_scaler 1 12 after it.
+     * History of the old module's tuning: git log before 2026-12-11. */
+    scroll_coast: scroll_coast {
+        compatible = "custom,input-processor-scroll-coast";
         #input-processor-cells = <0>;
-        axis = <0>;
         layer = <7>;
         scale = <1>;
         scale-div = <12>;
-        start = <30>;
-        move = <64>;
-        min-events = <4>;
-        release = <35>;
-        gesture-timeout = <150>;
-        tick = <15>;
-        /* Decay 980 per 15 ms tick ~ the module's 990 per 8 ms (Coron's
-         * feel). The default 990 at a 15 ms tick decayed per second like
-         * 0.99^66 instead of 0.99^125, so the coast ran about twice as long
-         * (user 2026-12-11: inertia too long). Lower = shorter. */
-        decay-fast = <980>;
-        decay-slow = <980>;
-        decay-tail = <980>;
-        stop = <1>;
-        handoff-ms = <100>;
-        suppress-limit = <27>;
-        limit = <300>;
-        span = <2000>;
+        tick-ms = <15>;
+        release-ms = <30>;
+        window-ms = <40>;
+        start = <2000>;
+        stop = <80>;
+        decay = <970>;
     };
 
     layer_listeners {
