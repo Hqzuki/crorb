@@ -221,8 +221,8 @@
             display-name = "ONISHI";
             bindings = <
 &trans  &kp Q  &kp L  &kp U  &mt SEMICOLON SLASH  &mt SQT DOT          &kp F  &kp W  &kp R  &kp Y  &kp P               &trans
-&trans  &kp E  &kp I  &kp A  &kp O      &mt EQUAL MINUS                &kp K  &kp T  &kp N  &kp S  &kp H               &trans
-&trans  &kp Z  &kp X  &kp C  &kp V      &kp COMMA            &trans  &trans  &kp G  &kp D  &kp M  &kp J  &kp B               &trans
+&trans  &kp E  &kp I  &kp A  &kp O      &kp COMMA                      &kp K  &kp T  &kp N  &kp S  &kp H               &trans
+&trans  &kp Z  &kp X  &kp C  &kp V      &mt EQUAL MINUS      &trans  &trans  &kp G  &kp D  &kp M  &kp J  &kp B               &trans
 &trans  &trans &trans &trans &trans     &trans                         &trans &trans        &trans &trans              &trans
             >;
         };
