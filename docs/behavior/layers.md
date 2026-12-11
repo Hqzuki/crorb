@@ -25,7 +25,7 @@ Crorbのレイヤーは`config/crorb_layout.keymap`の定義順で並びます�
 - MOUSEはトラックボールの動きで一時的に有効になります。動作中に通常キーの大半を押しても維持し、LANG1またはLANG2で解除します。
 - GESTURE（ID 8）はボールの方向をショートカットに変換します。カーソル移動は送りません。
 - WINDOW（ID 6）はSpace長押し（`&lt 6 SPACE`）で有効になります。キーはすべて下のレイヤーのまま、ボールだけがウィンドウ移動になります（AML中も同じ）。
-- MAC／WINのBackSpaceキーは、CtrlとAltを両方押しているときだけDeleteを送ります（Ctrl+Alt+Delete）。片方だけならBackSpaceのままです。
+- WINのBackSpaceキーは、CtrlとAltを両方押しているときだけDeleteを送ります（Ctrl+Alt+Delete、ロック画面用）。MACは普通のBackSpaceです。片方だけならBackSpaceのままです。
 - 矢印キーは普通の矢印です（↑の長押しは`'`）。
 - MAC／WIN以外のレイヤーのセンサー回転入力は`&enc_off`です。MOUSEだけは割当なし（空欄）で、ノブはMAC／WINの動作になります。
 - NUMのカッコキー（`()` `[]` `{}`）で入れた直後にBackSpaceを押すと、カッコを両方消します（BackSpaceの後にDeleteを送る。`drivers/keymap/pair_bs.c`）。カッコの中に何か打つ、別のキーを押す、ボールでAMLに入る（クリックする）と、BackSpaceは普通の1文字削除に戻ります。

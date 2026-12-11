@@ -104,8 +104,8 @@
 
     behaviors {
 
-        /* BS key: Ctrl+Alt+BS sends Ctrl+Alt+Delete (Windows security
-         * screen; on Mac, Ctrl+Option+forward Delete). Ctrl alone or Alt alone keeps
+        /* WIN BS key: Ctrl+Alt+BS sends Ctrl+Alt+Delete (the Windows
+         * security / lock screen). MAC keeps a plain BS. Ctrl alone or Alt alone keeps
          * BS (word delete etc.). Two nested mod-morphs, so both mods are
          * needed; keep-mods leaves Ctrl and Alt held for the Delete. */
         bs_alt: bs_alt {
@@ -183,7 +183,7 @@
         MAC {
             display-name = "MAC";
             bindings = <
-&kp ESC         &kp Q      &kp W         &kp E      &kp R        &kp T                                      &kp Y  &kp U      &kp I      &kp O      &mt EQUAL MINUS  &bs_del
+&kp ESC         &kp Q      &kp W         &kp E      &kp R        &kp T                                      &kp Y  &kp U      &kp I      &kp O      &mt EQUAL MINUS  &kp BACKSPACE
 &kp TAB         &kp A      &kp S         &kp D      &kp F        &kp G                                      &kp H  &kp J      &kp K      &kp L      &kp P            &kp ENTER
 &kp LEFT_SHIFT  &kp Z      &kp X         &kp C      &kp V        &kp B  &lt (5) LG(LS(N3))  &lt (5) LG(N0)  &kp N  &kp M      &kp COMMA  &kp DOT    &nav_hold_tap SQT UP          &mt SEMICOLON SLASH
 &kp LEFT_GUI    &kp LCTRL  &kp LEFT_ALT  &lt 6 SPACE  &lt 7 LANG2  &mo 8                                      &mo 4  &lt 3 LANG1             &kp LEFT   &kp DOWN        &kp RIGHT
