@@ -109,16 +109,16 @@
      * No time-out and no key position ends it (&zip_temp_layer has no
      * excluded-positions, so it never listens to keys); &aml_gate ends it on
      * LANG1/LANG2. */
-    /* The XIAO sends full sensor counts (1596 CPI). This base chain is the
-     * Mac cursor (MAC = default layer, no WIN on top): counts stay full so
-     * the cursor moves in finer steps (Mac tracking speed 1.5 instead of 3,
-     * user 2026-12-03). Every other chain halves them first (zip_xy_scaler
-     * 1 2, remainders kept), so Windows, PAN, gestures and their tuning see
-     * the same ~800 CPI as before. &aml_gate runs before any halving, so
-     * its threshold is in full counts on both OSes. */
+    /* The XIAO sends full sensor counts (1596 CPI). The base chain is the
+     * cursor on both OSes: AML gate on full counts, then halve (remainders
+     * kept), the same ~800 CPI Windows, PAN and the gestures use. Mac had
+     * full counts from 2026-12-03 for finer steps; it is halved again so both
+     * hosts get identical counts and only the OS speed setting differs
+     * (user 2026-12-11: Mac and Windows felt different; both have pointer
+     * acceleration off). */
     input-processors = <&zip_xy_transform
         (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
-        <&aml_gate>;
+        <&aml_gate>, <&zip_xy_scaler 1 2>;
 
     /* First match wins and replaces the base chain, so WINDOW (held Space)
      * comes first: it beats AML (9) and moves windows instead of the cursor. */
@@ -151,16 +151,6 @@
     held_layer_still {
         layers = <3 4 5>;
         input-processors = <&zip_xy_scaler 0 1>;
-    };
-
-    /* Windows cursor (WIN layer 1 on top): AML gate on full counts, then
-     * halve, exactly what the XIAO used to send. Last, so every layer above
-     * (FN, BLUETOOTH, PAN, GESTURE, WINDOW, NUM) still wins. */
-    win_cursor {
-        layers = <1>;
-        input-processors = <&zip_xy_transform
-            (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
-            <&aml_gate>, <&zip_xy_scaler 1 2>;
     };
 };
 
