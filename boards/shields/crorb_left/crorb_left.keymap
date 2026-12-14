@@ -190,6 +190,16 @@
             pass-mods = <(MOD_LGUI | MOD_RGUI)>;
         };
 
+        /* NUM-layer keys: &kp that first switches the IME to English
+         * (LANG2) and back to Japanese when NUM is released, so numbers and
+         * symbols are always half-width. See drivers/keymap/num_ime.c. */
+        ime_kp: ime_kp {
+            compatible = "custom,behavior-ime-kp";
+            #binding-cells = <1>;
+            kp = <&kp>;
+            layer = <3>;
+        };
+
         mod_pass: mod_pass {
             compatible = "custom,behavior-mod-pass";
             #binding-cells = <0>;
