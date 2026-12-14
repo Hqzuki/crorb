@@ -216,7 +216,7 @@
         tick-ms = <15>;
         release-ms = <20>;
         window-ms = <40>;
-        start = <2000>;
+        start = <1200>;
         stop = <80>;
         decay = <970>;
     };
