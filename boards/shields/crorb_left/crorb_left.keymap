@@ -124,7 +124,7 @@
      * comes first: it beats AML (9) and moves windows instead of the cursor. */
     window_layer_gesture {
         layers = <6>;
-        input-processors = <&gesture_settle>, <&zip_xy_transform
+        input-processors = <&motion_stamp>, <&zip_xy_transform
             (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
             <&zip_xy_scaler 1 2>, <&window_gesture>, <&zip_xy_scaler 0 1>;
     };
@@ -134,7 +134,7 @@
      * a stroke; the gesture recogniser picks the direction itself. */
     desktop_layer_gesture {
         layers = <8>;
-        input-processors = <&gesture_settle>, <&zip_xy_transform
+        input-processors = <&motion_stamp>, <&zip_xy_transform
             (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
             <&zip_xy_scaler 1 2>, <&zip_mouse_gesture>, <&zip_xy_scaler 0 1>;
     };
@@ -207,11 +207,11 @@
      * packets do not read as double speed) and fades by decay/1000 per 15 ms
      * tick. scale / scale-div match the zip_scroll_scaler 1 12 after it.
      * History of the old module's tuning: git log before 2026-12-11. */
-    /* WINDOW (6) / GESTURE (8) pressed while the ball is still rolling
-     * (user 2026-12-17: moving the cursor and pressing the gesture key turned
-     * the roll into a gesture): that roll is dropped until the ball has been
-     * still for 150 ms, then gestures work as usual. motion_stamp records
-     * ball motion in the other chains. drivers/keymap/motion_settle.c */
+    /* While the ball is rolling, the WINDOW (6) / GESTURE (8) keys do not
+     * switch their layer: the roll stays a cursor move (user 2026-12-17).
+     * "Rolling" = ball motion within the last 150 ms. A tap of Space still
+     * types Space. Every chain starts with a stamp so the last motion is
+     * always known. drivers/keymap/motion_settle.c */
     motion_stamp: motion_stamp {
         compatible = "custom,input-processor-motion-settle";
         #input-processor-cells = <0>;
