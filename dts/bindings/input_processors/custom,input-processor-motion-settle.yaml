@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+description: |
+  Keep a gesture layer from turning a roll that was already going into a
+  gesture (see drivers/keymap/motion_settle.c). A stamp instance (no gate)
+  goes in the base chain; a gate instance goes first in the layer's chain.
+compatible: "custom,input-processor-motion-settle"
+include: ip_zero_param.yaml
+properties:
+  gate:
+    type: boolean
+    description: Drop motion after the layer is switched on mid-roll (absent = only record motion)
+  quiet-ms:
+    type: int
+    default: 150
+    description: Stillness that counts as the ball having stopped
+  layers:
+    type: array
+    description: Layers this gate watches (gate instances only)
