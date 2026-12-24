@@ -1,0 +1,52 @@
+--- a/app/src/split/bluetooth/service.c	2026-12-24 10:14:09
++++ b/app/src/split/bluetooth/service.c	2026-12-24 10:14:09
+@@ -329,12 +329,16 @@
+ #define INPUT_Q_LEN CONFIG_ZMK_INPUT_SPLIT_MSG_QUEUE_SIZE
+ #define INPUT_MAX_IN_FLIGHT 2
+ #define INPUT_STALE_MS 100
++/* Crorb: cap on how much motion one summed frame may hold (see hog.c): older
++ * unsent motion is thrown away, so a stall does not end in a leap. */
++#define INPUT_MAX_AGE_MS 60
+ 
+ static struct input_event_notify_item input_q[INPUT_Q_LEN];
+ static size_t input_q_head, input_q_count;
+ static struct k_spinlock input_q_lock;
+ static atomic_t input_in_flight;
+ static int64_t input_last_progress;
++static int64_t input_tail_since; /* when summing into the newest frame began */
+ 
+ static void send_input_event_callback(struct k_work *work);
+ static K_WORK_DEFINE(service_input_notify_work, send_input_event_callback);
+@@ -412,8 +416,24 @@
+     return false;
+ }
+ 
++/* Zero the unsent relative motion once it is too old. Caller holds the lock. */
++static void input_drop_stale(int64_t now) {
++    if (input_q_count == 0 || now - input_tail_since <= INPUT_MAX_AGE_MS) {
++        return;
++    }
++    for (size_t n = 0; n < input_q_count; n++) {
++        struct input_event_notify_item *q = &input_q[(input_q_head + n) % INPUT_Q_LEN];
++        if (q->payload.type == INPUT_EV_REL) {
++            q->payload.value = 0;
++        }
++    }
++    input_tail_since = now;
++}
++
+ static int input_enqueue(const struct input_event_notify_item *item) {
+     k_spinlock_key_t key = k_spin_lock(&input_q_lock);
++    int64_t now = k_uptime_get();
++    input_drop_stale(now);
+     if (!input_try_merge(item)) {
+         if (input_q_count == INPUT_Q_LEN) {
+             LOG_WRN("Input event queue full, dropping the oldest event");
+@@ -421,6 +441,7 @@
+             input_q_count--;
+         }
+         input_q[(input_q_head + input_q_count) % INPUT_Q_LEN] = *item;
++        input_tail_since = now;
+         input_q_count++;
+     }
+     k_spin_unlock(&input_q_lock, key);

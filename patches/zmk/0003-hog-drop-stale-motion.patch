@@ -1,0 +1,43 @@
+--- a/app/src/hog.c	2026-12-24 10:14:09
++++ b/app/src/hog.c	2026-12-24 10:14:09
+@@ -421,12 +421,18 @@
+ #define MOUSE_Q_LEN CONFIG_ZMK_BLE_MOUSE_REPORT_QUEUE_SIZE
+ #define MOUSE_MAX_IN_FLIGHT 2
+ #define MOUSE_STALE_MS 200
++/* Crorb: cap on how much movement one summed report may hold. Without it a
++ * radio stall of any length came out as a single leap of the cursor. Once the
++ * waiting report is this old its cursor movement is thrown away and summing
++ * starts over, so the cursor pauses and carries on from there. */
++#define MOUSE_MAX_AGE_MS 60
+ 
+ static struct zmk_hid_mouse_report_body mouse_q[MOUSE_Q_LEN];
+ static size_t mouse_q_head, mouse_q_count;
+ static struct k_spinlock mouse_q_lock;
+ static atomic_t mouse_in_flight;
+ static int64_t mouse_last_progress;
++static int64_t mouse_tail_since; /* when summing into the newest report began */
+ 
+ static void send_mouse_report_callback(struct k_work *work);
+ K_WORK_DEFINE(hog_mouse_work, send_mouse_report_callback);
+@@ -514,6 +520,13 @@
+ int zmk_hog_send_mouse_report(struct zmk_hid_mouse_report_body *report) {
+     k_spinlock_key_t key = k_spin_lock(&mouse_q_lock);
+     size_t tail = (mouse_q_head + mouse_q_count + MOUSE_Q_LEN - 1) % MOUSE_Q_LEN;
++    int64_t now = k_uptime_get();
++    if (mouse_q_count > 0 && now - mouse_tail_since > MOUSE_MAX_AGE_MS) {
++        /* Cursor only: buttons and scroll stay. */
++        mouse_q[tail].d_x = 0;
++        mouse_q[tail].d_y = 0;
++        mouse_tail_since = now;
++    }
+     if (mouse_q_count == 0 || !mouse_try_merge(&mouse_q[tail], report)) {
+         if (mouse_q_count == MOUSE_Q_LEN) {
+             LOG_WRN("Mouse report queue full, dropping the oldest report");
+@@ -521,6 +534,7 @@
+             mouse_q_count--;
+         }
+         mouse_q[(mouse_q_head + mouse_q_count) % MOUSE_Q_LEN] = *report;
++        mouse_tail_since = now;
+         mouse_q_count++;
+     }
+     k_spin_unlock(&mouse_q_lock, key);
