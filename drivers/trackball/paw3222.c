@@ -240,6 +240,20 @@ static bool filter_micro_vibration(struct paw_data *d, int x, int y, uint8_t dea
     return true;
 }
 
+/* Motion waiting for the split link: when the radio stalls, up to 32 events
+ * (~240 ms of rolling) pile up in ZMK's queue and then reach the cursor in one
+ * jump (user 2026-12-24). From TB_MAX_QUEUED on, new samples are read and thrown
+ * away. Normally the queue is empty, so slow or fine motion is not affected. */
+#if IS_ENABLED(CONFIG_CRORB_TB)
+#define TB_MAX_QUEUED 6 /* events; one report = X + Y = 2 */
+extern struct k_msgq input_event_msgq; /* ZMK app/src/split/bluetooth/service.c */
+static bool link_backed_up(void) {
+    return k_msgq_num_used_get(&input_event_msgq) >= TB_MAX_QUEUED;
+}
+#else
+static bool link_backed_up(void) { return false; }
+#endif
+
 static void sample_work(struct k_work *work) {
     struct paw_data *d = CONTAINER_OF(k_work_delayable_from_work(work), struct paw_data, work);
     const struct paw_dev_config *cfg = d->dev->config;
@@ -267,7 +281,7 @@ static void sample_work(struct k_work *work) {
     }
     if (status & BIT(7)) {
         int x, y, filtered_x, filtered_y;
-        if (read_xy(c, &x, &y) == 0 && (x || y) &&
+        if (read_xy(c, &x, &y) == 0 && (x || y) && !link_backed_up() &&
             filter_micro_vibration(d, (int8_t)x, (int8_t)y, cfg->deadzone,
                                    &filtered_x, &filtered_y)) {
             /* Sensor runs at a high CPI so it notices tiny motion early; the
