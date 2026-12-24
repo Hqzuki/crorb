@@ -118,7 +118,7 @@
      * acceleration off). */
     input-processors = <&motion_stamp>, <&zip_xy_transform
         (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_Y_INVERT)>,
-        <&aml_gate>, <&backlog_drop>, <&zip_xy_scaler 1 2>;
+        <&aml_gate>, <&zip_xy_scaler 1 2>;
 
     /* First match wins and replaces the base chain, so WINDOW (held Space)
      * comes first: it beats AML (9) and moves windows instead of the cursor. */
@@ -215,15 +215,6 @@
     motion_stamp: motion_stamp {
         compatible = "custom,input-processor-motion-settle";
         #input-processor-cells = <0>;
-    };
-    /* Cursor only: when 3 reports already wait for the Bluetooth host, drop
-     * new motion instead of sending it all at once after the stall (user
-     * 2026-12-24). drivers/keymap/backlog_drop.c; the XIAO does the same for
-     * its own link (drivers/trackball/paw3222.c). */
-    backlog_drop: backlog_drop {
-        compatible = "custom,input-processor-backlog-drop";
-        #input-processor-cells = <0>;
-        max-queued = <3>;
     };
     gesture_settle: gesture_settle {
         compatible = "custom,input-processor-motion-settle";
