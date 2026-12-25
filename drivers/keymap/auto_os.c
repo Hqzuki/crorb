@@ -1,9 +1,13 @@
 /* SPDX-License-Identifier: MIT
  * BLE read-pattern approach: cormoran/zmk-feature-os-detection,
  * src/os_detection_ble.c blob 71014c18274f10023b6b5878db97c2bd6b9b958f.
- * See auto_os.LICENSE for attribution. No settings, USB hooks or custom RPC.
+ * See auto_os.LICENSE for attribution. No USB hooks or custom RPC.
+ * The result is remembered per bonded host: a host that cached our GATT data
+ * reads nothing on reconnect, so without memory a Mac would fall back to WIN.
  */
 #include <stdint.h>
+#include <string.h>
+#include <zephyr/settings/settings.h>
 #include <zephyr/kernel.h>
 #include <zephyr/init.h>
 #include <zephyr/logging/log.h>
@@ -60,6 +64,35 @@ static enum host_os classify(uint8_t reads) {
     return OS_UNKNOWN;
 }
 
+/* How sure a set of reads is; a weaker guess never replaces a remembered,
+ * surer one (a partial read on reconnect must not flip a known host). */
+static uint8_t confidence(uint8_t reads) {
+    if (reads & APPLE_SERVICE) { return 3; }
+    if ((reads & (PNP_ID | APPEARANCE)) == (PNP_ID | APPEARANCE)) { return 3; }
+    if (classify(reads) == OS_APPLE) { return 2; }
+    return classify(reads) == OS_WIN ? 1 : 0;
+}
+
+/* Remembered result per host address, saved in flash under crorb_os/hosts.
+ * Only touched on the system work queue and while settings load at boot. */
+struct saved_host {
+    bt_addr_le_t addr;
+    uint8_t os;
+    uint8_t confidence;
+};
+static struct saved_host saved[ZMK_BLE_PROFILE_COUNT];
+/* Remember a result only once the host's reads have been quiet this long, so
+ * a half-finished discovery is never stored. */
+#define SAVE_AFTER_MS 10000
+
+static const struct saved_host *saved_for(int profile, const bt_addr_le_t *addr) {
+    if (profile < 0 || profile >= ZMK_BLE_PROFILE_COUNT || !saved[profile].confidence ||
+        bt_addr_le_cmp(&saved[profile].addr, addr)) {
+        return NULL;
+    }
+    return &saved[profile];
+}
+
 static bool needs_apple_probe(const struct host_session *s) {
     /* Preserve the old passive path for Mac, Windows and unknown/cached
      * connections. Only the observed iPad/Android collision needs a query.
@@ -72,6 +105,23 @@ static bool needs_apple_probe(const struct host_session *s) {
 static void update_layout(struct k_work *work);
 K_WORK_DELAYABLE_DEFINE(update_work, update_layout);
 static void request_update(void) { k_work_reschedule(&update_work, K_NO_WAIT); }
+
+static int saved_set(const char *name, size_t len, settings_read_cb read_cb, void *cb_arg) {
+    const char *next;
+    if (!settings_name_steq(name, "hosts", &next) || next) { return -ENOENT; }
+    if (len != sizeof(saved)) { return 0; } /* other layout: learn again */
+    ssize_t rc = read_cb(cb_arg, saved, sizeof(saved));
+    if (rc != sizeof(saved)) {
+        memset(saved, 0, sizeof(saved));
+        return rc < 0 ? (int)rc : -EIO;
+    }
+    return 0;
+}
+static int saved_commit(void) {
+    request_update();
+    return 0;
+}
+SETTINGS_STATIC_HANDLER_DEFINE(crorb_os, "crorb_os", NULL, saved_set, saved_commit, NULL);
 
 /* iPadOS 27 was observed reading Map + Info + PnP, identical to Android.
  * Positive ANCS/AMS service discovery resolves that ambiguity. Discover only
@@ -181,6 +231,8 @@ static void update_layout(struct k_work *work) {
     int64_t now = k_uptime_get();
     int64_t next = INT64_MAX;
     enum host_os os = OS_UNKNOWN;
+    uint8_t active_confidence = 0;
+    bool save = false;
     uint8_t finalized[CONFIG_BT_MAX_CONN] = {0};
     bool probe_candidate = false;
     /* ZMK returns a reference, including when this is not the active endpoint. */
@@ -203,11 +255,40 @@ static void update_layout(struct k_work *work) {
         if (s->conn == active &&
             endpoint.transport == ZMK_TRANSPORT_BLE) {
             os = s->os;
+            active_confidence = confidence(s->reads);
+        }
+        if (s->settled && s->os != OS_UNKNOWN) {
+            int64_t save_at = s->deadline + SAVE_AFTER_MS;
+            const bt_addr_le_t *addr = bt_conn_get_dst(s->conn);
+            int profile = zmk_ble_profile_index(addr);
+            uint8_t sure = confidence(s->reads);
+            const struct saved_host *known = saved_for(profile, addr);
+            if (profile < 0 || profile >= ZMK_BLE_PROFILE_COUNT ||
+                (known && (known->confidence > sure ||
+                           (known->os == s->os && known->confidence == sure)))) {
+                continue;
+            }
+            if (now < save_at) {
+                next = MIN(next, save_at);
+                continue;
+            }
+            saved[profile] = (struct saved_host){.os = s->os, .confidence = sure};
+            bt_addr_le_copy(&saved[profile].addr, addr);
+            save = true;
         }
     }
     k_spin_unlock(&session_lock, key);
+    if (active && endpoint.transport == ZMK_TRANSPORT_BLE) {
+        const struct saved_host *known =
+            saved_for(zmk_ble_active_profile_index(), bt_conn_get_dst(active));
+        if (known && known->confidence > active_confidence) { os = known->os; }
+    }
     if (probe_candidate) { request_probe(); }
     if (active) { bt_conn_unref(active); }
+    if (save) {
+        int rc = settings_save_one("crorb_os/hosts", saved, sizeof(saved));
+        if (rc < 0) { LOG_ERR("Could not remember host OS (%d)", rc); }
+    }
     for (size_t i = 0; i < ARRAY_SIZE(finalized); i++) {
         if (finalized[i]) {
             LOG_INF("Bluetooth OS evidence: conn=%u reads=0x%02x result=%d",
@@ -215,7 +296,7 @@ static void update_layout(struct k_work *work) {
         }
     }
 
-    /* WIN until there is a settled Apple fingerprint. Never save a guess. */
+    /* WIN until this host is known, or has just been seen, to be Apple. */
     bool win = os != OS_APPLE;
     if (zmk_keymap_layer_active(WIN_LAYER_ID) != win) {
         int rc = win ? zmk_keymap_layer_activate(WIN_LAYER_ID, false)
